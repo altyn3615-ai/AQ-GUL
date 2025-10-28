@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Жеке кабинет - Jetistik</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">🏆 Jetistik — Жетістікке жол</div>
+    <nav>
+      <a href="index.html">Басты бет</a>
+      <a href="rating.html">Рейтинг</a>
+      <a href="achievements.html">Жетістіктер</a>
+      <a href="profile.html" class="active">Жеке кабинет</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>👤 Жеке кабинет</h1>
+    <form class="profile-form">
+      <label>Аты-жөніңіз:</label>
+      <input type="text" id="studentName" placeholder="Аты-жөніңізді енгізіңіз" required>
+
+      <label>Сынып:</label>
+      <input type="text" id="studentGrade" placeholder="Сыныпты енгізіңіз" required>
+
+      <label>Жетістік атауы:</label>
+      <input type="text" id="achievementTitle" placeholder="Мысалы: Математика олимпиадасы" required>
+
+      <label>Жетістік деңгейі:</label>
+      <select id="achievementLevel" required>
+        <option value="10">Мектепішілік (10 ұпай)</option>
+        <option value="20">Қалалық (20 ұпай)</option>
+        <option value="50">Республикалық (50 ұпай)</option>
+        <option value="100">Халықаралық (100 ұпай)</option>
+      </select>
+
+      <label>Грамота жүктеу:</label>
+      <input type="file" id="achievementFile">
+
+      <button type="submit" class="btn">Сақтау</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>© 2025 Jetistik — Жетістікке жол | Жоба үшін жасалған</p>
+  </footer>
+
+  <script>
+    document.querySelector(".profile-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById("studentName").value;
+      const grade = document.getElementById("studentGrade").value;
+      const title = document.getElementById("achievementTitle").value;
+      const points = document.getElementById("achievementLevel").value;
+      const fileInput = document.getElementById("achievementFile");
+      const file = fileInput.files[0];
+
+      let reader = new FileReader();
+      reader.onload = function() {
+        let achievements = JSON.parse(localStorage.getItem("achievements")) || [];
+
+        achievements.push({
+          name: name,
+          grade: grade,
+          title: title,
+          points: points,
+          file: reader.result,
+          date: new Date().toLocaleDateString("kk-KZ")
+        });
+
+        localStorage.setItem("achievements", JSON.stringify(achievements));
+        alert("Жетістік сәтті сақталды!");
+        fileInput.value = "";
+        document.querySelector(".profile-form").reset();
+      };
+
+      if (file) {
+        reader.readAsDataURL(file);
+      } else {
+        let achievements = JSON.parse(localStorage.getItem("achievements")) || [];
+        achievements.push({
+          name: name,
+          grade: grade,
+          title: title,
+          points: points,
+          file: null,
+          date: new Date().toLocaleDateString("kk-KZ")
+        });
+        localStorage.setItem("achievements", JSON.stringify(achievements));
+        alert("Жетістік сәтті сақталды!");
+        document.querySelector(".profile-form").reset();
+      }
+    });
+  </script>
+</body>
+</html>

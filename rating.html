@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рейтинг - Jetistik</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">🏆 Jetistik — Жетістікке жол</div>
+    <nav>
+      <a href="index.html">Басты бет</a>
+      <a href="rating.html" class="active">Рейтинг</a>
+      <a href="achievements.html">Жетістіктер</a>
+      <a href="profile.html">Жеке кабинет</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>🏆 Рейтинг кестесі</h1>
+    <table id="ratingTable">
+      <thead>
+        <tr><th>Орын</th><th>Оқушы</th><th>Сынып</th><th>Ұпай</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <footer>
+    <p>© 2025 Jetistik — Жетістікке жол | Жоба үшін жасалған</p>
+  </footer>
+
+  <script>
+    let achievements = JSON.parse(localStorage.getItem("achievements")) || [];
+    let scores = {};
+    achievements.forEach(a => {
+      let key = a.name + "_" + a.grade;
+      if (!scores[key]) {
+        scores[key] = {name: a.name, grade: a.grade, points: 0};
+      }
+      scores[key].points += (parseInt(a.points) || 10);
+    });
+
+    let users = Object.values(scores);
+    users.sort((a,b) => b.points - a.points);
+
+    const tbody = document.querySelector("#ratingTable tbody");
+
+    if (users.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='4'>Әзірше рейтинг жоқ</td></tr>";
+    } else {
+      tbody.innerHTML = users.map((u, i) => {
+        let medal = "";
+        if (i === 0) medal = " 🥇";
+        else if (i === 1) medal = " 🥈";
+        else if (i === 2) medal = " 🥉";
+
+        let badge = "";
+        if (u.points >= 200) badge = " 🏆 Чемпион";
+        else if (u.points >= 100) badge = " 🏅 Үздік оқушы";
+        else if (u.points >= 50) badge = " ⭐ Бастауыш жеңімпаз";
+
+        return `
+          <tr>
+            <td>${i+1}${medal}</td>
+            <td>${u.name}${badge}</td>
+            <td>${u.grade}</td>
+            <td>${u.points}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
